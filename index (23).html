@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реестр изданий · Постильон</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; background:#f6f2ea; color:#2b2318; margin:0; }
+  .wrap { max-width:720px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:26px; letter-spacing:.5px; border-bottom:2px solid #7a5c3e; padding-bottom:8px; }
+  h1 small { display:block; font-size:14px; font-weight:normal; color:#7a5c3e; letter-spacing:2px; }
+  .card { background:#fffdf7; border:1px solid #d8c9ae; border-radius:4px; padding:20px; margin:18px 0; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .id { font-size:20px; font-weight:bold; color:#5a3d1e; letter-spacing:1px; }
+  .meta { font-size:14px; color:#5c5240; margin:6px 0; }
+  .stamp { display:inline-block; border:2px solid #9c3d2e; color:#9c3d2e; border-radius:50%; padding:6px 10px; font-size:12px; transform:rotate(-8deg); font-weight:bold; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; }
+  th, td { border-bottom:1px solid #e4d8c0; padding:6px 8px; text-align:left; }
+  th { color:#7a5c3e; font-weight:normal; text-transform:uppercase; font-size:12px; letter-spacing:1px; }
+  img.photo { max-width:100%; border:1px solid #d8c9ae; margin-top:10px; }
+  .note { font-size:13px; color:#7a6a50; font-style:italic; }
+  a { color:#7a5c3e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Реестр изданий<small>мастерская «Постильон»</small></h1>
+  <div id="out"></div>
+  <p class="note">Каждое издание существует в единственном печатном экземпляре или малом нумерованном тираже. Цифровой файл не публикуется. Подлинность проверяется по номеру издания.</p>
+</div>
+<script>
+const STATUS_LABEL = {
+  "в подготовке":"в подготовке", "издано":"издано", "в продаже":"в продаже",
+  "продано":"продано", "в пути":"в пути", "доставлено":"доставлено",
+  "не доставлено":"не доставлено", "архив мастерской":"архив мастерской", "экземпляр утрачен":"утрачен"
+};
+function esc(s){ const d=document.createElement('div'); d.textContent=s??''; return d.innerHTML; }
+function cardEd(e){
+  const rows = e.экземпляры.map(x=>`<tr><td>№ ${esc(x.номер)}</td><td>${esc(STATUS_LABEL[x.статус]||x.статус)}</td><td>${esc(x.владелец||'—')}</td><td>${esc(x.отправка||'—')}</td></tr>`).join('');
+  return `<div class="card">
+    <span class="stamp">${esc(STATUS_LABEL[e.статус_издания]||'зарегистрировано')}</span>
+    <div class="id">${esc(e.id)}</div>
+    <div class="meta"><b>${esc(e.название)}</b> · серия «${esc(e.серия)}», № ${esc(e.номер_в_серии)}</div>
+    <div class="meta">${esc(e.техника)} · ${esc(e.бумага)} · тираж: ${esc(e.тираж)} экз.</div>
+    <div class="meta">Издано: ${esc(e.издано||'не издано')} · Гашение: ${esc(e.гашение||'—')}</div>
+    <p class="meta">${esc(e.легенда||'')}</p>
+    ${e.фото?`<img class="photo" src="${esc(e.фото)}" alt="Фото изданного экземпляра">`:''}
+    <table><tr><th>Экз.</th><th>Статус</th><th>Владелец (псевдоним)</th><th>Отправка</th></tr>${rows}</table>
+    <p class="note">${esc(e.примечание||'')}</p>
+  </div>`;
+}
+const params = new URLSearchParams(location.search);
+const qid = params.get('id');
+fetch('registry.json').then(r=>r.json()).then(reg=>{
+  document.title = qid ? `${qid} · Реестр «Постильон»` : document.title;
+  if(qid){
+    const e = reg.издания.find(x=>x.id===qid);
+    document.getElementById('out').innerHTML = e ? cardEd(e) :
+      `<div class="card"><div class="id">${esc(qid)}</div><p class="meta">Издание с таким номером в реестре не найдено. Проверьте номер на паспорте издания или обратитесь в мастерскую.</p></div>`;
+  } else {
+    document.getElementById('out').innerHTML = reg.издания.map(cardEd).join('');
+  }
+}).catch(()=>{ document.getElementById('out').innerHTML = '<div class="card">Реестр временно недоступен. Повторите проверку позже.</div>'; });
+</script>
+</body>
+</html>
