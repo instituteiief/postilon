@@ -128,8 +128,9 @@ function cardHtml(e, total){
     h += "</div>";
   }
   if (e.image){
-    h += '<img class="img" alt="Рисунок издания ' + esc(e.id) + '" src="' +
-         esc(e.image) + '" onerror="this.style.display=\'none\'">';
+    h += '<a href="' + esc(e.image) + '" target="_blank" title="Нажмите, чтобы увеличить">' +
+         '<img class="img" alt="Рисунок издания ' + esc(e.id) + '" src="' +
+         esc(e.image) + '" onerror="this.style.display=\'none\'"></a>';
   }
   if (e.edStatus) h += "<p>" + badge(e.edStatus) + "</p>";
   if (e.legend) h += '<div class="legend">' + esc(e.legend) + "</div>";
